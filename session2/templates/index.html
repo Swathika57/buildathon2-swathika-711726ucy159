@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Guestbook</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4a47a3;
+        }
+
+        button {
+            background-color: #4a47a3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+    <h1>Buildathon Guestbook</h1>
+    <p><a href="/about">About</a> | <a href="/hello/Buildathon">Say hello</a></p>
+    <p>There are {{ messages|length }} messages.</p>
+    <ul>
+        {% for msg in messages %}
+        <li>
+            <strong>{{ msg.name }}</strong>:
+            {{ msg.message }}
+        </li>
+        {% endfor %}
+    </ul>
+    <form action="/sign" method="post">
+        <input name="name" placeholder="Your name" required>
+        <textarea name="message" placeholder="Write something nice…" required></textarea>
+        <button type="submit">Sign the guestbook</button>
+    </form>
