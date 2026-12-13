@@ -9,51 +9,155 @@ This boilerplate already works: you type something, click Add, and it shows a li
 Keep the 7-part structure, and replace the example parts with YOUR idea.
 """
 import streamlit as st
+import pandas as pd
+from datetime import date
 
 # ---------- 1. Page setup ----------
-# TODO: your app's name and an emoji
-st.set_page_config(page_title="My Project", page_icon="🚀")
-
+st.set_page_config(
+    page_title="Student Study Planner",
+    page_icon="📚",
+    layout="wide"
+)
 
 # ---------- 2. Memory (session_state) ----------
-# Everything your app must REMEMBER between clicks goes here.
-# (Remember: every click reruns this whole file from the top.)
-# TODO: add what your app needs, e.g. st.session_state.score = 0
-if "entries" not in st.session_state:
-    st.session_state.entries = []
+if "tasks" not in st.session_state:
+    st.session_state.tasks = []
 
+if "next_id" not in st.session_state:
+    st.session_state.next_id = 1
 
-# ---------- 3. Sidebar (optional) ----------
+# ---------- 3. Sidebar ----------
 with st.sidebar:
-    st.header("About")
-    st.write("TODO: one line about your app, and your name")
-
+    st.title("📚 Study Planner")
+    st.write("Organize your studies easily!")
+    st.divider()
+    st.info("Stay organized. Study better. Achieve more!")
+    st.write("**Project:** Student Study Planner")
+    st.write("**Developed using:** Python & Streamlit")
 
 # ---------- 4. Title ----------
-st.title("🚀 My Project")
-st.caption("TODO: say in one sentence what your app does")
+st.title("📚 Student Study Planner")
+st.caption("Plan your studies, manage assignments and track your progress.")
 
+st.divider()
 
 # ---------- 5. Inputs ----------
-# TODO: replace with your inputs (text_input, number_input, selectbox, slider...)
-text = st.text_input("Type something")
+st.subheader("➕ Add a New Study Task")
 
+with st.form("task_form"):
+    subject = st.selectbox(
+        "Select Subject",
+        ["Python", "Mathematics", "Computer Science",
+         "English", "Database Management", "Other"]
+    )
 
-# ---------- 6. Action + logic ----------
-# TODO: replace with what should happen when the user clicks
-if st.button("Add"):
-    if text:
-        st.session_state.entries.append(text)
-        st.success(f"Added: {text}")
+    task_name = st.text_input("Enter your study task")
+
+    deadline = st.date_input(
+        "Select Deadline",
+        value=date.today()
+    )
+
+    priority = st.selectbox(
+        "Select Priority",
+        ["High", "Medium", "Low"]
+    )
+
+    submitted = st.form_submit_button("Add Task")
+
+# ---------- 6. Action + Logic ----------
+if submitted:
+    if task_name.strip():
+        st.session_state.tasks.append({
+            "id": st.session_state.next_id,
+            "subject": subject,
+            "task": task_name.strip(),
+            "deadline": deadline,
+            "priority": priority,
+            "completed": False
+        })
+
+        st.session_state.next_id += 1
+
+        st.success("Your study task was added successfully!")
     else:
-        st.warning("Please type something first.")
-
+        st.warning("Please enter a task name.")
 
 # ---------- 7. Output ----------
-# TODO: show your results: st.write, st.metric, st.table, st.bar_chart...
-st.subheader("Your items")
-if st.session_state.entries:
-    for number, item in enumerate(st.session_state.entries, start=1):
-        st.write(f"{number}. {item}")
+st.divider()
+st.header("📊 Your Study Dashboard")
+
+tasks = st.session_state.tasks
+
+total = len(tasks)
+completed = sum(task["completed"] for task in tasks)
+pending = total - completed
+
+progress = completed / total if total > 0 else 0
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("Total Tasks", total)
+col2.metric("Completed", completed)
+col3.metric("Pending", pending)
+
+st.subheader("📈 Study Progress")
+st.progress(progress)
+st.write(f"You have completed {progress * 100:.1f}% of your tasks.")
+# Task Completion Overview
+st.subheader("📊 Task Completion Overview")
+
+chart_data = pd.DataFrame({
+    "Status": ["Completed", "Pending"],
+    "Tasks": [completed, pending]
+})
+
+st.bar_chart(chart_data.set_index("Status"))
+st.divider()
+
+st.subheader("📝 My Study Tasks")
+
+if tasks:
+    for task in tasks:
+        with st.container(border=True):
+            col1, col2 = st.columns([4, 1])
+
+            with col1:
+                st.write(f"**{task['subject']}**")
+                st.write(task["task"])
+                st.caption(
+                    f"Deadline: {task['deadline']} | "
+                    f"Priority: {task['priority']}"
+                )
+
+                if task["priority"] == "High":
+                    st.error("High Priority")
+                elif task["priority"] == "Medium":
+                    st.warning("Medium Priority")
+                else:
+                    st.info("Low Priority")
+
+            with col2:
+                done = st.checkbox(
+                    "Completed",
+                    value=task["completed"],
+                    key=f"done_{task['id']}"
+                )
+
+                if done != task["completed"]:
+                    task["completed"] = done
+                    st.rerun()
+
+                if st.button(
+                    "🗑️ Delete",
+                    key=f"delete_{task['id']}"
+                ):
+                    st.session_state.tasks.remove(task)
+                    st.rerun()
+
 else:
-    st.info("Nothing yet. Add something above!")
+    st.info("No study tasks added yet. Add your first task above!")
+
+st.divider()
+
+st.caption("Student Study Planner | Built with Python and Streamlit")
