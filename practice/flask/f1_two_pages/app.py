@@ -16,13 +16,15 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return '<h1>Home Page</h1><a href="/about">Go to About</a>'
+    return '<h1>Home Page</h1><a href="/about">Go to About</a><br><a href="/hobbies">My Hobbies</a>'
 
 
 @app.route("/about")
 def about():
     return '<h1>About Page</h1><a href="/">Go to Home</a>'
-
+@app.route("/hobbies")
+def hobbies():
+    return '<h1>My Hobbies</h1><p>Music and drawing</p><a href="/">Go to Home</a>'
 
 if __name__ == "__main__":
     app.run(debug=True, port=8000)
